@@ -33,7 +33,7 @@ header b{flex:1;font-size:18px}header button{background:none;padding-inline:9px}
 .modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .mode{grid-column:span 2;background:var(--m);color:var(--dark);min-height:112px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;padding:10px;border:4px solid #0000;border-radius:20px;transition:transform .15s}
 .mode:nth-child(n+4){grid-column:span 3;min-height:88px}
-.mode .num{font-size:38px}.mode span:last-child{font-size:14px;font-weight:700;line-height:1.2}.mode .num{transform:rotate(-5deg);transform-origin:left}.mode[aria-pressed=true]{border-color:var(--ink);transform:rotate(-1.5deg)}
+.mode .num{font-size:38px}.mode svg{width:min(23%,34px);height:34px;margin-right:2%}.mode span:last-child{font-size:14px;font-weight:700;line-height:1.2}.mode .num{transform:rotate(-5deg);transform-origin:left}.mode[aria-pressed=true]{border-color:var(--ink);transform:rotate(-1.5deg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--deep);border:2px solid transparent;padding-inline:12px}.chip[aria-pressed=true],#bot .chip[aria-pressed=true]{border-color:var(--pop);background:#e6deff;font-weight:700}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0;align-items:end}.opt label{font-size:14px}.opt .full{grid-column:1/-1}
 label.sw{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px!important}label.sw input{width:24px;min-height:24px;accent-color:var(--pop)}
@@ -70,13 +70,20 @@ header{padding-top:env(safe-area-inset-top)}body{padding-inline:env(safe-area-in
 <header><div id="head"></div></header>
 <main id="app"></main>
 <script>
+/* Kartenfarben als eigene Zeichnungen, damit sie auf jedem Gerät gleich aussehen */
+const svg=s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`,HERZ='<path fill="#d93a4e" d="M12 21.5C5 16 2 12.300 2 8.200a5.200 5.200 0 0 1 10-2 5.200 5.200 0 0 1 10 2c0 4.100-3 7.800-10 13.300z"/>';
+const FR=[HERZ,'<path fill="#2c2a3a" d="M12 2c3.500 5 9 7.800 9 12.200a4.400 4.400 0 0 1-7.800 2.700L15 22H9l1.800-5.100A4.400 4.400 0 0 1 3 14.200C3 9.800 8.500 7 12 2z"/>','<path fill="#d93a4e" d="M12 1.500 20 12l-8 10.500L4 12z"/>','<g fill="#2c2a3a"><circle cx="12" cy="6.800" r="4.700"/><circle cx="6.700" cy="13.400" r="4.700"/><circle cx="17.300" cy="13.400" r="4.700"/><path d="M11 10h2l2 12H9z"/></g>'].map(svg).join('');
+const DE=[HERZ,
+'<path fill="none" stroke="#6b4320" stroke-width="2" stroke-linecap="round" d="M12 5c0-1.500.6-2.800 1.800-3.500"/><path fill="#e3a548" d="M5 11h14c0 5.500-3.200 9-7 12-3.800-3-7-6.500-7-12z"/><path fill="#7d4f26" d="M3 12c0-5 4-8 9-8s9 3 9 8c-3 1.300-15 1.300-18 0z"/><path stroke="#b98552" stroke-width="1.200" stroke-linecap="round" d="M7.500 7.500l2 3M12 6v4.500M16.500 7.500l-2 3"/>',
+'<circle cx="12" cy="3.300" r="2" fill="none" stroke="#a86f00" stroke-width="1.600"/><circle cx="12" cy="13.500" r="9" fill="#f7bd2e"/><path fill="#d93a4e" d="M3.200 11.500h17.600a9 9 0 0 1 0 4H3.200a9 9 0 0 1 0-4z"/><path stroke="#5e3f00" stroke-width="1.700" stroke-linecap="round" d="M12 18v4"/><circle cx="12" cy="17.800" r="1.500" fill="#5e3f00"/>',
+'<path fill="none" stroke="#2f6b34" stroke-width="2.200" stroke-linecap="round" d="M12 15c0 3 .5 5.500 2 7.500"/><path fill="#57a85a" d="M12 1.500c3 4.500 9 6.500 9 12 0 4-5.500 5.500-9 3-3.500 2.500-9 1-9-3 0-5.500 6-7.500 9-12z"/><path fill="none" stroke="#2f6b34" stroke-width="1.200" stroke-linecap="round" d="M12 6v10M12 11l4-2M12 11L8 9M12 15l4.500-2M12 15l-4.500-2"/>'].map(svg).join('');
 /* ===== Regelmodule (rein, ohne Oberfläche) ===== */
 const MODES={
   f7:{name:'Flip 7',sign:'7',col:'#005a6d',pas:'#bfe3ff',kind:'flip',min:2,max:18,nums:[0,1,2,3,4,5,6,7,8,9,10,11,12],mods:['+2','+4','+6','+8','+10','x2']},
   ven:{name:'Flip 7 Vengeance',sign:'7!',col:'#a3211a',pas:'#ffc2b3',kind:'flip',min:2,max:18,nums:['Z',1,2,3,4,5,6,7,8,9,10,11,12,13],mods:['-2','-4','-6','-8','-10','/2']},
   mix:{name:'Beide gemischt',sign:'7+7',col:'#6a2488',pas:'#d9ccff',kind:'flip',min:2,max:18,nums:[0,'Z',1,2,3,4,5,6,7,8,9,10,11,12,13],mods:['+2','+4','+6','+8','+10','x2','-2','-4','-6','-8','-10','/2']},
-  rom:{name:'Rommé',sign:'A K D',col:'#a01850',pas:'#ffc9e3',kind:'rom',min:2,max:8},
-  sk:{name:'Schafkopf',sign:'♥\uFE0E ♠\uFE0E',col:'#2b6b2f',pas:'#dff0a6',kind:'sk',min:4,max:5}
+  rom:{name:'Rommé',sign:FR,col:'#a01850',pas:'#ffc9e3',kind:'rom',min:2,max:8},
+  sk:{name:'Schafkopf',sign:DE,col:'#2b6b2f',pas:'#dff0a6',kind:'sk',min:4,max:5}
 };
 /* --- Flip 7 --- */
 const blank=()=>({n:[],m:[],bust:false,manual:false,sum:'',hit:null});
