@@ -27,7 +27,10 @@ input,textarea{border:2px solid var(--line);background:var(--deep);padding:8px 1
 .danger{color:#b3261e}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{background:var(--deep);border-bottom:1px solid var(--line)}header div{display:flex;gap:4px;align-items:center;padding-block:6px}
-header b{flex:1;font-size:18px}header button{background:none;padding-inline:9px}header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header [aria-current],header [aria-pressed=true]{background:#e6deff;font-weight:700}
+header button{background:none;padding-inline:9px}header .name{margin-right:auto;padding-left:0;font-size:18px;font-weight:700}header [aria-current]{background:#e6deff;font-weight:700}
+header .menu{margin-right:auto;border:2px solid var(--line);padding:4px 12px 4px 9px;font-weight:700;white-space:nowrap}
+@media(max-width:380px){.c small{font-size:10px;letter-spacing:-.2px}.dice .c small{font-size:13px}.tabs button{padding-inline:6px!important}}
+.tabs{display:flex;gap:2px;background:var(--bg);border-radius:14px;padding:3px}.tabs button{min-height:40px;padding:4px 9px;font-size:15px;border-radius:11px;white-space:nowrap}.tabs [aria-current]{background:var(--sun)}
 .list{display:grid;gap:8px}.item{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--deep);padding:10px 14px;border-radius:14px}
 .dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--dark);font-weight:800}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -47,6 +50,7 @@ body.play{display:flex;flex-direction:column;overflow:hidden}
 .pl.on{border-color:var(--ink)}.pl.away{opacity:.55}
 .act{display:grid;gap:4px}.act button{min-height:40px;padding:4px;font-size:15px;font-weight:700;background:#fffc}
 .act [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.act .b1[aria-pressed=true]{background:var(--hot)}.act .good[aria-pressed=true]{background:#8fe3c8}.act .b2[aria-pressed=true]{background:var(--sun)}
+.rd{margin:0 4px 6px;font-weight:700}
 .who{background:none;padding:0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:baseline;gap:2px 10px;text-align:start;border-radius:10px}
 .who b{grid-column:1/-1;font-size:18px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .num{font-size:32px}.who .soft{line-height:1.3}
 .who .bar{grid-column:1/-1;height:6px;margin-top:6px;border-radius:3px;background:#fffb;overflow:hidden}.bar i{display:block;height:100%;background:#2c2a3aa0;border-radius:3px}
@@ -246,7 +250,7 @@ log(){
 play(){
   const g=G(),t=totals(g),s=status(g),r=cur(g),k=kind(g),closed=s.end&&!g.edit;
   if(S.ui.rank)return ranking(g,t,s,closed);
-  return`<section id="top" aria-label="Spieler">${s.tie&&!g.edit?'<p class="err">Gleichstand an der Spitze: Spielt noch eine Runde.</p>':''}${msgs()}${g.players.map((i,x)=>line(g,i,x,t,r,k,closed)).join('')}</section><section id="bot" aria-label="Eingabe">${closed?over(g,s,t):{flip:botFlip,tut:botTut,rom:botRom,sk:botSk}[k](g,r,who(g))}</section>`}
+  return`<section id="top" aria-label="Spieler">${s.tie&&!g.edit?'<p class="err">Gleichstand an der Spitze: Spielt noch eine Runde.</p>':''}${msgs()}<p class="soft rd">${g.edit?`Runde ${g.edit.i+1} wird geändert`:closed?'Endstand':'Runde '+(g.rounds.length+1)}, ${MODES[g.mode].name}</p>${g.players.map((i,x)=>line(g,i,x,t,r,k,closed)).join('')}</section><section id="bot" aria-label="Eingabe">${closed?over(g,s,t):{flip:botFlip,tut:botTut,rom:botRom,sk:botSk}[k](g,r,who(g))}</section>`}
 };
 const msgs=()=>(saveFail?'<p class="err">Dieser Browser speichert gerade nicht. Kopiere vor dem Schließen ein Backup.</p>':'')+(msg?`<p class="err" role="status">${esc(msg)}</p>`:'');
 function ranking(g,t,s,closed){
@@ -255,7 +259,7 @@ function ranking(g,t,s,closed){
   return`<section id="top" aria-label="Rangliste"><ol class="rank">${ids.map(i=>{const p=P(i),x=v(i),pl=i===kl?1:1+ids.filter(j=>j===kl||v(j)>x).length,w=pc(x),
     note=[i===kl?'Sieg mit dem Kleeblatt':kl||x===best?'':show(g,best-x)+' zurück',live[i]?sgn(g,live[i])+' jetzt':''].filter(Boolean).join(', ');
     return`<li style="--p:${COL[p.col%COL.length]}"><span class="place num">${pl}.</span><span class="grow"><b>${esc(p.name)}</b>${note?`<span class="soft">${note}</span>`:''}${w<0?'':`<span class="bar"><i style="width:${Math.min(100,w)}%"></i></span>`}</span><span class="num">${show(g,x)}</span></li>`}).join('')}</ol>${run?'<p class="soft">Die laufende Runde ist schon mitgezählt.</p>':''}</section>
-  <section id="bot">${closed?over(g,s,t):'<button class="main wide" id="torank" data-a="rank">Weiter eintragen</button>'}</section>`}
+  <section id="bot">${closed?over(g,s,t):'<button class="main wide" id="torank" data-a="tab" data-v="in">Runde '+(g.edit?g.edit.i+1:g.rounds.length+1)+' eintragen</button>'}</section>`}
 function line(g,i,x,t,r,k,closed){
   const p=P(i),sc=roundScores(g,r)[i],sel=k!=='sk'&&!closed&&who(g)===i,f=k==='sk'?skOk(r):filled(g,i),deal=x===(k==='tut'?0:(g.edit?g.edit.i:g.rounds.length)%g.players.length);
   const away=k==='sk'&&r.away===i;
@@ -275,7 +279,7 @@ const pad=(neg)=>`<div class="cards six">${[1,2,3,4,5,'⌫',6,7,8,9,0,neg?'±':'
 const liveBar=(g,i,val,note,man)=>`<div class="live"><span class="grow" aria-live="polite"><b>${nm(i)}</b> <span class="soft">${note}</span></span><span class="num" id="live">${val}</span><button class="tool" id="man" data-a="man">${man?'Karten':'Summe'}</button><button class="tool" id="clr" data-a="clr">Leeren</button></div>`;
 function foot(g,i){
   const miss=g.players.filter(x=>!filled(g,x)),klee=kind(g)==='tut'&&tutKlee(cur(g),g.players),nx=klee?null:nextOf(g,i);
-  return`<div class="row">${g.edit?'<button class="tool" id="back" data-a="back">Verwerfen</button>':''}<button class="main wide grow" id="next" data-a="${nx?'next':'store'}" ${!nx&&miss.length&&!klee?'disabled':''}>${nx?'Weiter: '+nm(nx):'Runde speichern'}</button></div>`}
+  return`<div class="row">${g.edit?'<button class="tool" id="back" data-a="back">Verwerfen</button>':''}<button class="main wide grow" id="next" data-a="${nx?'next':'store'}" ${!nx&&miss.length&&!klee?'disabled':''}>${nx?'Weiter: '+nm(nx):g.edit?'Änderung speichern':`Runde ${g.rounds.length+1} speichern`}</button></div>`}
 function botFlip(g,r,i){
   const M=MODES[g.mode],e=r[i],full=e.n.length>=7,two=e.n.filter(x=>x===13).length===2;
   const note=e.bust?'busted':e.manual?'Summe':full?'Flip 7!':e.n.length+' von 7';
@@ -306,7 +310,7 @@ function botSk(g,r){
   <div class="g">${ch('kt','1','Kontra',r.kt===1)}${ch('kt','2','Re',r.kt===2)}${sau?'':ch('spec','1','Tout',r.spec===1)}${r.type==='solo'?ch('spec','2','Sie',r.spec===2):''}</div>`}
   <div class="two">${ram||sp?'<span></span>':st('lf','Laufende',r.lf)}${st('kl','Klopfer',r.kl)}</div>
   ${g.players.length>4?`<span class="soft">Setzt jemand anderes aus? Oben auf den Namen tippen.</span>`:''}</div>
-  <div class="row">${g.edit?'<button class="tool" id="back" data-a="back">Verwerfen</button>':''}<button class="main wide grow" id="next" data-a="store" ${ok?'':'disabled'}>${ok?'Runde speichern ('+eur(skValue(r,g.tar))+' € je Zahler)':ram?'Oben antippen, wer verliert':!r.sp?'Oben antippen, wer spielt':'Oben Partner antippen'}</button></div>`}
+  <div class="row">${g.edit?'<button class="tool" id="back" data-a="back">Verwerfen</button>':''}<button class="main wide grow" id="next" data-a="store" ${ok?'':'disabled'}>${ok?(g.edit?'Änderung':'Runde '+(g.rounds.length+1))+' speichern ('+eur(skValue(r,g.tar))+' €)':ram?'Oben antippen, wer verliert':!r.sp?'Oben antippen, wer spielt':'Oben Partner antippen'}</button></div>`}
 function setup(){
   const u=S.ui,sel=(u.sel||=[]).filter(i=>active().some(p=>p.id===i)),m=MODES[u.mode]?u.mode:'f7',M=MODES[m],n=sel.length;u.sel=sel;u.mode=m;
   const f=(id,l,d)=>`<div><label for="${id}">${l}</label><input id="${id}" data-opt="${id}" inputmode="numeric" value="${esc(u[id]??d)}"></div>`;
@@ -325,7 +329,9 @@ function render(top){
   const y=$('#top')?.scrollTop||0,by=$('#bot')?.scrollTop||0,pl=v==='play';
   document.body.classList.toggle('play',pl);
   const nav=(k,l)=>`<button data-a="go" data-v="${k}" id="nav-${k}" ${k===v?'aria-current="page"':''}>${l}</button>`;
-  $('#head').innerHTML=`<b>${pl?`Runde ${g.edit?g.edit.i+1+' ändern':g.rounds.length+(status(g).end?0:1)}`:v==='log'?'Verlauf':'Scoresheet'}</b>`+(pl?`<button data-a="rank" id="nav-rank" ${on(S.ui.rank)}>Rangliste</button>`+nav('log','Verlauf')+nav('home','Menü'):v==='log'?nav('play','Zur Partie')+nav('home','Menü'):nav('home','Spiele')+nav('players','Spieler')+nav('backup','Backup'));
+  const tab=(k,l,c)=>`<button data-a="tab" data-v="${k}" id="nav-${k}" ${c?'aria-current="page"':''}>${l}</button>`;
+  $('#head').innerHTML=pl||v==='log'?`<button class="menu" data-a="go" data-v="home" id="nav-home"><span aria-hidden="true">‹</span> Menü</button><nav class="tabs" aria-label="Partie">${tab('in','Spiel',pl&&!S.ui.rank)}${tab('rank','Rangliste',pl&&S.ui.rank)}${tab('log','Verlauf',!pl)}</nav>`
+    :`<button class="name" data-a="go" data-v="home" id="nav-name">Scoresheet</button>`+nav('home','Spiele')+nav('players','Spieler')+nav('backup','Backup');
   app.innerHTML=pl?views.play():`<div class="page">${msgs()}${views[v]()}</div>`;
   if(pl){const T=$('#top'),key=g.id+who(g);T.scrollTop=y;$('#bot').scrollTop=by;
     if(S.ui.rank){lastSel='';return focusBack()}
@@ -340,7 +346,7 @@ const tog=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
 const E=()=>{const g=G(),r=cur(g);return kind(g)==='rom'?r.e[who(g)]:r[who(g)]},R=()=>cur(G());
 const act={
   go(v){const g=G();if(g)g.edit=null;S.ui.view=v;scrollTo(0,0)},
-  rank(){S.ui.rank=!S.ui.rank},
+  tab(v){if(v==='log')return act.go('log');S.ui.view='play';S.ui.rank=v==='rank'},
   mode(v){S.ui.mode=v},pick(v){S.ui.sel=tog(S.ui.sel,v)},by(v){S.ui.by=v},
   start(){const u=S.ui,k=MODES[u.mode].kind,N=(x,d)=>{const n=Number(u[x]??d);if(!(Number.isInteger(n)&&n>0&&n<1e6))throw x;return n};
     try{newGame({mode:u.mode,brutal:k==='flip'&&u.mode!=='f7'&&!!u.brutal,by:u.by==='rounds'?'rounds':'limit',target:k==='flip'?N('target',200):k==='tut'?N('ttarget',6000):k==='rom'?(u.by==='rounds'?N('rounds',10):N('limit',500)):1,tar:k==='sk'?{base:N('base',10),solo:N('solo',50),extra:N('extra',10)}:{base:10,solo:50,extra:10},players:[...u.sel]})}
