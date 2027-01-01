@@ -3,16 +3,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#083440"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kartenrunde"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kartenrunde"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <title>Kartenrunde</title>
 <style>
-/* Ein Spieltisch am Abend: eine Palette für beide Themes. Nur Systemschriften, damit nichts von Dritten geladen wird. */
-:root{--bg:#0c4655;--deep:#083440;--line:#2b6473;--ink:#fff;--soft:#b9d6dc;--card:#fff;--dark:#10262c;--sun:#ffd24a;--hot:#ff6b4f}
+/* Bonbonbunt auf Hellgrau: eine helle Palette für beide Themes. Nur Systemschriften, damit nichts von Dritten geladen wird. */
+:root{--bg:#f2f2f5;--deep:#fff;--line:#d9d9e2;--ink:#2c2a3a;--soft:#5d5c6e;--dark:#2c2a3a;--sun:#c9b8ff;--pop:#7a5be0;--hot:#ff9f95}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body:not(.play){background-image:radial-gradient(circle at calc(100% - 20px) 92px,#ffe08a 0 38px,#0000 39px),radial-gradient(circle at calc(100% - 84px) 78px,#ffc9e3 0 17px,#0000 18px),radial-gradient(circle at calc(100% - 76px) 116px,#b8ecdc 0 10px,#0000 11px);background-repeat:no-repeat}
 .page,header div{max-width:760px;margin:auto;padding-inline:16px}.page{padding-bottom:32px}
 h1,h2,.num{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:800;line-height:1.05}
 h1{font-size:32px;margin:24px 0 16px}h2{font-size:21px;margin:30px 0 12px}p{margin:8px 0;max-width:65ch}
@@ -20,22 +21,22 @@ h1{font-size:32px;margin:24px 0 16px}h2{font-size:21px;margin:30px 0 12px}p{marg
 button,input,textarea{font:inherit;color:inherit;border-radius:12px;min-height:44px}
 button{border:0;background:var(--deep);padding:8px 14px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
 input,textarea{border:2px solid var(--line);background:var(--deep);padding:8px 12px;width:100%}
 .main{background:var(--sun);color:var(--dark);font-weight:700}.wide{width:100%;min-height:54px;font-size:18px}
-.danger{color:#ffb3a4}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.danger{color:#b3261e}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--deep)}header div{display:flex;gap:4px;align-items:center;padding-block:6px}
-header b{flex:1;font-size:18px}header button{background:none;padding-inline:9px}header [aria-current]{background:var(--bg);font-weight:700}
+header{background:var(--deep);border-bottom:1px solid var(--line)}header div{display:flex;gap:4px;align-items:center;padding-block:6px}
+header b{flex:1;font-size:18px}header button{background:none;padding-inline:9px}header [aria-current]{background:#e6deff;font-weight:700}
 .list{display:grid;gap:8px}.item{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--deep);padding:10px 14px;border-radius:14px}
 .dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--dark);font-weight:800}
 .modes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.mode{grid-column:span 2;background:var(--card);color:var(--dark);min-height:112px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;padding:10px;border:4px solid var(--card)}
+.mode{grid-column:span 2;background:var(--m);color:var(--dark);min-height:112px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;padding:10px;border:4px solid #0000;border-radius:20px;transition:transform .15s}
 .mode:nth-child(n+4){grid-column:span 3;min-height:88px}
-.mode .num{font-size:38px}.mode span:last-child{font-size:14px;font-weight:700;line-height:1.2}.mode[aria-pressed=true]{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--deep);border:2px solid transparent;padding-inline:12px}.chip[aria-pressed=true]{border-color:var(--sun);font-weight:700}
+.mode .num{font-size:38px}.mode span:last-child{font-size:14px;font-weight:700;line-height:1.2}.mode .num{transform:rotate(-5deg);transform-origin:left}.mode[aria-pressed=true]{border-color:var(--ink);transform:rotate(-1.5deg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--deep);border:2px solid transparent;padding-inline:12px}.chip[aria-pressed=true],#bot .chip[aria-pressed=true]{border-color:var(--pop);background:#e6deff;font-weight:700}
 .opt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0;align-items:end}.opt label{font-size:14px}.opt .full{grid-column:1/-1}
-label.sw{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px!important}label.sw input{width:24px;min-height:24px;accent-color:var(--sun)}
+label.sw{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px!important}label.sw input{width:24px;min-height:24px;accent-color:var(--pop)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:8px;text-align:end;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 th:first-child,td:first-child{text-align:start;padding-left:0}tr:last-child td{border:0}
 .err{background:var(--hot);color:var(--dark);padding:10px 14px;border-radius:12px;margin-top:12px}
@@ -43,22 +44,22 @@ th:first-child,td:first-child{text-align:start;padding-left:0}tr:last-child td{b
 body.play{display:flex;flex-direction:column;overflow:hidden}
 .play header{flex:none}.play #app{flex:1;min-height:0;display:flex;flex-direction:column}
 #top{flex:1;min-height:110px;overflow-y:auto;overscroll-behavior:contain;padding:8px max(12px,calc(50% - 368px))}
-.pl{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;padding:8px;border-radius:16px;border:2px solid transparent;background:#0002;margin-bottom:6px}
-.pl.on{background:var(--deep);border-color:var(--sun)}.pl.away{opacity:.55}
-.act{display:grid;gap:4px}.act button{min-height:40px;padding:4px;font-size:15px;font-weight:700;background:var(--line)}
-.act .b1[aria-pressed=true]{background:var(--hot);color:var(--dark)}.act .good[aria-pressed=true]{background:#8fe0d2}.act .b2[aria-pressed=true]{background:var(--sun);color:var(--dark)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;padding:8px;border-radius:16px;border:3px solid #0000;background:var(--p);margin-bottom:6px}
+.pl.on{border-color:var(--ink)}.pl.away{opacity:.55}
+.act{display:grid;gap:4px}.act button{min-height:40px;padding:4px;font-size:15px;font-weight:700;background:#fffc}
+.act [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.act .b1[aria-pressed=true]{background:var(--hot)}.act .good[aria-pressed=true]{background:#8fe3c8}.act .b2[aria-pressed=true]{background:var(--sun)}
 .who{background:none;padding:0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:baseline;gap:2px 10px;text-align:start;border-radius:10px}
 .who b{grid-column:1/-1;font-size:18px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who .num{font-size:32px}.who .soft{line-height:1.3}
-.who .bar{grid-column:1/-1;height:6px;margin-top:6px;border-radius:3px;background:#0005;overflow:hidden}.bar i{display:block;height:100%}
-#bot{flex:none;max-height:68%;overflow-y:auto;background:var(--deep);padding:10px max(12px,calc(50% - 368px)) 12px;box-shadow:0 -6px 18px #0004}
+.who .bar{grid-column:1/-1;height:6px;margin-top:6px;border-radius:3px;background:#fffb;overflow:hidden}.bar i{display:block;height:100%;background:#2c2a3aa0;border-radius:3px}
+#bot{flex:none;max-height:68%;overflow-y:auto;background:var(--deep);padding:10px max(12px,calc(50% - 368px)) 12px;box-shadow:0 -4px 18px #2c2a3a26}
 #bot .chip,#bot .tool{background:var(--bg)}
 .live{display:flex;align-items:center;gap:8px;margin-bottom:8px}.live .num{font-size:30px}.live .tool{min-height:40px;padding:4px 10px;font-size:15px}
 .cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:6px}.six{grid-template-columns:repeat(6,minmax(0,1fr))}
-.c{position:relative;background:#d3e0e3;color:var(--dark);min-height:44px;padding:2px;font-size:21px;border-radius:9px}
+.c{position:relative;background:var(--k,#e9e9ef);color:var(--dark);min-height:44px;padding:2px;font-size:21px;border-radius:9px}
 .c small{display:block;font:700 11px/1 system-ui,sans-serif}
-.c[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--sun)}.c:disabled{opacity:.25}
+.c[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink);transform:translateY(-2px) rotate(-3deg);z-index:1}.c:disabled{opacity:.25}
 .c i{position:absolute;top:-4px;right:-3px;background:var(--hot);color:var(--dark);font:800 13px/20px system-ui;border-radius:10px;padding:0 6px}
-.mods .c{min-height:40px;font-size:17px;background:#dcc471}.mods .neg{background:#dba79c}.mods .c[aria-pressed=true]{background:var(--sun)}.mods .neg[aria-pressed=true]{background:#ffc3b7}
+.mods .c{min-height:40px;font-size:17px;background:#ffe9a8;border-radius:20px}.mods .neg{background:#ffd0c9}
 .key{background:var(--bg);min-height:48px;font-size:22px;padding:2px}
 .sk{display:grid;gap:8px;margin-bottom:8px}.sk .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sk .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.sk .chip{min-height:42px;padding:2px;font-size:14px}
 .step{display:flex;align-items:center;justify-content:space-between;gap:4px}.step span:last-child{flex:none}.step button{width:42px;padding:0;font-size:22px;background:var(--bg)}.step span{font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -71,11 +72,11 @@ header{padding-top:env(safe-area-inset-top)}body{padding-inline:env(safe-area-in
 <script>
 /* ===== Regelmodule (rein, ohne Oberfläche) ===== */
 const MODES={
-  f7:{name:'Flip 7',sign:'7',col:'#00677d',kind:'flip',min:2,max:18,nums:[0,1,2,3,4,5,6,7,8,9,10,11,12],mods:['+2','+4','+6','+8','+10','x2']},
-  ven:{name:'Flip 7 Vengeance',sign:'7!',col:'#b3261e',kind:'flip',min:2,max:18,nums:['Z',1,2,3,4,5,6,7,8,9,10,11,12,13],mods:['-2','-4','-6','-8','-10','/2']},
-  mix:{name:'Beide gemischt',sign:'7+7',col:'#7a2a9a',kind:'flip',min:2,max:18,nums:[0,'Z',1,2,3,4,5,6,7,8,9,10,11,12,13],mods:['+2','+4','+6','+8','+10','x2','-2','-4','-6','-8','-10','/2']},
-  rom:{name:'Rommé',sign:'A K D',col:'#b3261e',kind:'rom',min:2,max:8},
-  sk:{name:'Schafkopf',sign:'♥\uFE0E ♠\uFE0E',col:'#8a3d10',kind:'sk',min:4,max:5}
+  f7:{name:'Flip 7',sign:'7',col:'#005a6d',pas:'#bfe3ff',kind:'flip',min:2,max:18,nums:[0,1,2,3,4,5,6,7,8,9,10,11,12],mods:['+2','+4','+6','+8','+10','x2']},
+  ven:{name:'Flip 7 Vengeance',sign:'7!',col:'#a3211a',pas:'#ffc2b3',kind:'flip',min:2,max:18,nums:['Z',1,2,3,4,5,6,7,8,9,10,11,12,13],mods:['-2','-4','-6','-8','-10','/2']},
+  mix:{name:'Beide gemischt',sign:'7+7',col:'#6a2488',pas:'#d9ccff',kind:'flip',min:2,max:18,nums:[0,'Z',1,2,3,4,5,6,7,8,9,10,11,12,13],mods:['+2','+4','+6','+8','+10','x2','-2','-4','-6','-8','-10','/2']},
+  rom:{name:'Rommé',sign:'A K D',col:'#a01850',pas:'#ffc9e3',kind:'rom',min:2,max:8},
+  sk:{name:'Schafkopf',sign:'♥\uFE0E ♠\uFE0E',col:'#2b6b2f',pas:'#dff0a6',kind:'sk',min:4,max:5}
 };
 /* --- Flip 7 --- */
 const blank=()=>({n:[],m:[],bust:false,manual:false,sum:'',hit:null});
@@ -141,7 +142,7 @@ function settle(t){ // wer zahlt wem
 </script>
 <script>
 {
-const KEY='kartenrunde-v1',COL=['#ffd24a','#ff9c85','#8fe0d2','#c9b6ff','#ffb0d4','#a9d8ff','#d9ea7c','#ffc48a'];
+const KEY='kartenrunde-v1',COL=['#ffe08a','#ffc2b3','#b8ecdc','#d9ccff','#ffc9e3','#bfe3ff','#dff0a6','#ffd6a8'];
 const INK=['#10262c','#7a4f00','#a0400a','#b3261e','#a01850','#7a2a9a','#4a3cb5','#1d57b0','#005a6d','#8a3d10','#b3261e','#7a2a9a','#1d57b0','#a01850'];
 const fresh=()=>({v:1,players:[],games:[],ui:{view:'home'}});
 let S=fresh(),saveFail=false,sure='',msg='',pending='';
@@ -224,7 +225,7 @@ function line(g,i,x,t,r,k,closed){
     :B('sp','Spielt','b2',r.sp===i,away)+(r.type==='sau'?B('pa','Partner','b1 good',r.pa===i,away||r.sp===i):'');
   const note=[deal?'gibt':'',away?'setzt aus':'',!closed&&f&&!away?(r[i]?.bust?'busted':sgn(g,sc)):''].filter(Boolean).join(', ');
   const pc=k==='flip'?t[i]/g.target*100:k==='rom'&&g.by==='limit'?-t[i]/g.target*100:0;
-  return`<div class="pl ${sel?'on':''} ${away?'away':''}" id="pl-${i}"><button class="who" id="who-${i}" data-a="sel" data-v="${i}" ${closed?'disabled style="opacity:1"':''}><b>${esc(p.name)}</b><span class="num">${show(g,t[i])}</span><span class="soft">${note||'&nbsp;'}</span>${k==='sk'||(k==='rom'&&g.by==='rounds')?'':`<span class="bar"><i style="width:${Math.max(0,Math.min(100,pc))}%;background:${COL[p.col%COL.length]}"></i></span>`}</button><div class="act">${a}</div></div>`;
+  return`<div class="pl ${sel?'on':''} ${away?'away':''}" id="pl-${i}" style="--p:${COL[p.col%COL.length]}"><button class="who" id="who-${i}" data-a="sel" data-v="${i}" ${closed?'disabled style="opacity:1"':''}><b>${esc(p.name)}</b><span class="num">${show(g,t[i])}</span><span class="soft">${note||'&nbsp;'}</span>${k==='sk'||(k==='rom'&&g.by==='rounds')?'':`<span class="bar"><i style="width:${Math.max(0,Math.min(100,pc))}%"></i></span>`}</button><div class="act">${a}</div></div>`;
 }
 const over=(g,s,t)=>`<div class="win"><div class="num">${s.win?nm(s.win)+' gewinnt mit '+show(g,t[s.win]):'Ausgeglichen'}</div><p class="soft">Nach ${rn(g.rounds.length)}.</p><div class="row"><button class="main grow" data-a="again" id="again">Revanche</button><button class="tool" data-a="go" data-v="log" id="tolog">${kind(g)==='sk'?'Abrechnung':'Verlauf'}</button></div></div>`;
 const pad=(neg)=>`<div class="cards six">${[1,2,3,4,5,'⌫',6,7,8,9,0,neg?'±':''].map(x=>x===''?'<span></span>':`<button class="key num" id="k-${x}" data-a="key" data-v="${x}" ${x==='⌫'?'aria-label="Letzte Ziffer löschen"':''}>${x}</button>`).join('')}</div>`;
@@ -237,13 +238,13 @@ function botFlip(g,r,i){
   const note=e.bust?'busted':e.manual?'Summe':full?'Flip 7!':e.n.length+' von 7';
   const col=x=>INK[x]||'#b3261e';
   return liveBar(g,i,show(g,roundScores(g,r)[i]),note,e.manual)+(e.manual?pad(g.brutal):
-  `<div class="cards">${M.nums.map(x=>{const o=e.n.includes(x),clash=(x===0&&e.n.includes('Z'))||(x==='Z'&&e.n.includes(0));return`<button class="c num" id="c-${x}" style="color:${col(x)}" ${on(o)} data-a="num" data-v="${x}" ${e.bust||clash||(full&&!o)?'disabled':''}>${x==='Z'?'0<small>Zero</small>':x}${x===13&&two?'<i>2×</i>':''}</button>`}).join('')}${g.mode==='f7'?'':`<button class="c num" id="c-u7" data-a="u7" ${e.bust?'disabled':''} style="color:#b3261e">7<small>Unlucky</small></button>`}</div>
+  `<div class="cards">${M.nums.map(x=>{const o=e.n.includes(x),clash=(x===0&&e.n.includes('Z'))||(x==='Z'&&e.n.includes(0));return`<button class="c num" id="c-${x}" style="color:${col(x)};--k:${COL[(x==='Z'?4:x)%8]}" ${on(o)} data-a="num" data-v="${x}" ${e.bust||clash||(full&&!o)?'disabled':''}>${x==='Z'?'0<small>Zero</small>':x}${x===13&&two?'<i>2×</i>':''}</button>`}).join('')}${g.mode==='f7'?'':`<button class="c num" id="c-u7" data-a="u7" ${e.bust?'disabled':''} style="color:#b3261e;--k:#ffc2b3">7<small>Unlucky</small></button>`}</div>
   <div class="cards six mods">${M.mods.map(x=>`<button class="c num ${/[-/]/.test(x)?'neg':''}" id="m-${x}" ${on(e.m.includes(x))} data-a="mod" data-v="${x}" ${e.bust&&!(g.brutal&&x[0]==='-')?'disabled':''}>${lab(x)}</button>`).join('')}</div>
   ${g.brutal&&isF7(e)?`<div class="chips" style="margin-bottom:8px"><button class="chip" id="h-0" ${on(!e.hit)} data-a="hit" data-v="">+15 für mich</button>${g.players.filter(x=>x!==i).map(x=>`<button class="chip" id="h-${x}" ${on(e.hit===x)} data-a="hit" data-v="${x}">−15 ${nm(x)}</button>`).join('')}</div>`:''}`)+foot(g,i)}
 function botRom(g,r,i){
   const e=r.e[i],o=r.out===i;
   return liveBar(g,i,show(g,romPts(r,i)),o?'ist fertig':e.manual?'Summe':e.c.length+(e.c.length===1?' Karte':' Karten'),e.manual)+(e.manual?pad():
-  `<div class="cards six">${[2,3,4,5,6,7,8,9,10,'Bild','Ass','Joker'].map(x=>{const n=e.c.filter(y=>y===String(x)).length;return`<button class="c num" id="c-${x}" ${on(n)} data-a="rc" data-v="${x}" ${o?'disabled':''} style="${isNaN(x)?'font-size:16px':''}">${x}${n>1?`<i>${n}×</i>`:''}</button>`}).join('')}</div>`)+
+  `<div class="cards six">${[2,3,4,5,6,7,8,9,10,'Bild','Ass','Joker'].map((x,j)=>{const n=e.c.filter(y=>y===String(x)).length;return`<button class="c num" id="c-${x}" ${on(n)} data-a="rc" data-v="${x}" ${o?'disabled':''} style="--k:${COL[j%8]}${isNaN(x)?';font-size:16px':''}">${x}${n>1?`<i>${n}×</i>`:''}</button>`}).join('')}</div>`)+
   `<div class="row" style="margin-bottom:8px"><button class="chip" id="hand" data-a="hand" ${on(r.hand)}>Hand-Rommé ×2</button>${e.manual?'':`<button class="tool" id="undo" data-a="undo" ${e.c.length?'':'disabled'}>Letzte Karte zurück</button>`}</div>`+foot(g,i)}
 function botSk(g,r){
   const ch=(a,v,txt,pr,dis)=>`<button class="chip" id="${a}-${v}" data-a="${a}" data-v="${v}" ${on(pr)} ${dis?'disabled':''}>${txt}</button>`;
@@ -262,7 +263,7 @@ function setup(){
     rom:`<div class="chips full"><button class="chip" id="by-l" data-a="by" data-v="limit" ${on(u.by!=='rounds')}>Bis Punktelimit</button><button class="chip" id="by-r" data-a="by" data-v="rounds" ${on(u.by==='rounds')}>Feste Rundenzahl</button></div>`+(u.by==='rounds'?f('rounds','Runden',10):f('limit','Minuspunkte',500)),
     sk:f('base','Sauspiel (ct)',10)+f('solo','Solo (ct)',50)+f('extra','Zuschlag (ct)',10)}[M.kind];
   const bad=n<M.min?`Mindestens ${M.min} Spieler wählen`:n>M.max?`Höchstens ${M.max} Spieler`:'';
-  return`<div class="modes">${Object.entries(MODES).map(([k,x])=>`<button class="mode" id="mode-${k}" ${on(k===m)} data-a="mode" data-v="${k}"><span class="num" style="color:${x.col}">${x.sign}</span><span>${x.name}</span></button>`).join('')}</div>
+  return`<div class="modes">${Object.entries(MODES).map(([k,x])=>`<button class="mode" id="mode-${k}" ${on(k===m)} data-a="mode" data-v="${k}" style="--m:${x.pas}"><span class="num" style="color:${x.col}">${x.sign}</span><span>${x.name}</span></button>`).join('')}</div>
   <h2>Wer spielt mit?</h2>${active().length?`<div class="chips" style="margin-bottom:12px">${active().map(p=>`<button class="chip" id="s-${p.id}" ${on(sel.includes(p.id))} data-a="pick" data-v="${p.id}">${sel.includes(p.id)?sel.indexOf(p.id)+1+'. ':''}${esc(p.name)}</button>`).join('')}</div><p class="soft">Tippt in Sitzreihenfolge, der Erste gibt.</p>`:'<p>Leg eure Stammspieler einmal an, danach reicht Antippen.</p>'}${addForm()}
   <div class="opt">${opt}</div><button class="main wide" id="start" data-a="start" ${bad?'disabled':''}>${bad||'Partie starten'}</button>`}
 let lastSel='';
