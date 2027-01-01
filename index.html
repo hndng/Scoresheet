@@ -64,11 +64,15 @@ body.play{display:flex;flex-direction:column;overflow:hidden}
 .sk{display:grid;gap:8px;margin-bottom:8px}.sk .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sk .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.sk .chip{min-height:42px;padding:2px;font-size:14px}
 .step{display:flex;align-items:center;justify-content:space-between;gap:4px}.step span:last-child{flex:none}.step button{width:42px;padding:0;font-size:22px;background:var(--bg)}.step span{font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .win .num{font-size:26px}
+.pair{display:flex;align-items:center;background:var(--deep);border-radius:14px;padding-right:8px}.pair .item{flex:1;width:auto}.pair .danger{flex:none;background:#ffe3df;font-size:15px}
+dialog{width:min(360px,calc(100% - 32px));border:0;border-radius:22px;padding:22px;background:var(--deep);color:var(--ink);box-shadow:0 12px 40px #2c2a3a55}dialog::backdrop{background:#2c2a3a80}
+dialog h2{margin:0 0 8px}dialog .row{margin-top:18px}dialog button{flex:1;background:var(--bg)}dialog .yes{background:var(--hot);font-weight:700}
 header{padding-top:env(safe-area-inset-top)}body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 #bot{padding-bottom:max(12px,env(safe-area-inset-bottom))}.page{padding-bottom:calc(32px + env(safe-area-inset-bottom))}body.play{height:100dvh}
 </style></head><body>
 <header><div id="head"></div></header>
 <main id="app"></main>
+<dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <script>
 /* Kartenfarben als eigene Zeichnungen, damit sie auf jedem Gerät gleich aussehen */
 const svg=s=>`<svg viewBox="0 0 24 24" aria-hidden="true">${s}</svg>`,HERZ='<path fill="#d93a4e" d="M12 21.5C5 16 2 12.300 2 8.200a5.200 5.200 0 0 1 10-2 5.200 5.200 0 0 1 10 2c0 4.100-3 7.800-10 13.300z"/>';
@@ -205,7 +209,7 @@ home(){
   const a=S.games.map(g=>[g,status(g)]);
   const it=([g,s])=>`<button class="item" id="g-${g.id}" data-a="open" data-v="${g.id}"><span class="grow"><b>${s.end?(s.win?nm(s.win)+' gewinnt':'Ausgeglichen'):g.players.map(nm).join(', ')}</b><br><span class="soft">${MODES[g.mode].name}, ${rn(g.rounds.length)}, ${day(g.at)}</span></span></button>`;
   const o=a.filter(x=>!x[1].end),d=a.filter(x=>x[1].end);
-  return`<h1>Was spielt ihr?</h1>${setup()}${o.length?`<h2>Laufende Partien</h2><div class="list">${o.map(it).join('')}</div>`:''}${d.length?`<h2>Beendet</h2><div class="list">${d.map(it).join('')}</div>`:''}`},
+  return`<h1>Was spielt ihr?</h1>${setup()}${o.length?`<h2>Laufende Partien</h2><div class="list">${o.map(x=>`<div class="pair">${it(x)}<button class="danger" id="ask-${x[0].id}" data-a="ask" data-v="${x[0].id}" aria-label="Partie ${MODES[x[0].mode].name} mit ${x[0].players.map(nm).join(', ')} löschen">Löschen</button></div>`).join('')}</div>`:''}${d.length?`<h2>Beendet</h2><div class="list">${d.map(it).join('')}</div>`:''}`},
 players(){
   const st=i=>{const d=S.games.filter(g=>g.players.includes(i)).map(status).filter(s=>s.end);return`${d.length} ${d.length===1?'Partie':'Partien'}, ${d.filter(s=>s.win===i).length} gewonnen`};
   return`<h1>Spieler</h1>${addForm()}<div class="list" style="margin-top:16px">${active().map(p=>`<div class="item" style="flex-wrap:wrap">${dot(p)}<span class="grow" style="min-width:130px"><input id="name-${p.id}" data-name="${p.id}" maxlength="20" value="${esc(p.name)}" aria-label="Name ändern"><span class="soft">${st(p.id)}</span></span>${del('delp','Löschen',p.id)}</div>`).join('')||'<p>Noch niemand da. Trag oben den ersten Namen ein.</p>'}</div><p class="soft">Namen kannst du direkt im Feld ändern. Gelöschte Spieler bleiben in alten Partien sichtbar.</p>`},
@@ -328,6 +332,11 @@ const act={
   back(){G().edit=null;S.ui.view='log'},
   fin(){const g=G();g.done=!g.done;S.ui.view='play'},
   delp(v){P(v).off=true},delr(){const g=G();g.rounds.pop();g.done=false},delg(v){S.games=S.games.filter(g=>g.id!==v);S.ui.view='home'},
+  ask(v){const g=S.games.find(x=>x.id===v),d=$('#dlg');
+    d.innerHTML=`<h2 id="dlg-t">Partie löschen?</h2><p>${MODES[g.mode].name} mit ${g.players.map(nm).join(', ')}, ${rn(g.rounds.length)}. Das lässt sich nicht rückgängig machen.</p><div class="row"><button id="dlg-no" data-a="no">Abbrechen</button><button class="yes" id="dlg-yes" data-a="yes" data-v="${v}">Löschen</button></div>`;
+    d.showModal();return false},
+  no(){$('#dlg').close();return false},
+  yes(v){$('#dlg').close();S.games=S.games.filter(g=>g.id!==v)},
   copy(){const t=$('#out');navigator.clipboard.writeText(t.value).then(()=>{$('#copy').textContent='Kopiert'},()=>{t.focus();t.select()});return false},
   imp(){try{S=clean(JSON.parse(pending));S.ui={view:'home'};msg='Backup eingelesen.'}catch{msg='Das ist kein gültiges Scoresheet-Backup. Es wurde nichts geändert.'}}
 };
@@ -340,6 +349,7 @@ document.addEventListener('click',ev=>{
   if(act[a](v)===false)return;
   save();render();
 });
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
 document.addEventListener('submit',ev=>{ev.preventDefault();const n=$('#newname').value.trim();msg='';
   if(!n)return;
   if(active().some(p=>p.name.toLowerCase()===n.toLowerCase()))msg=n+' gibt es schon.';
