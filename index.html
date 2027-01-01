@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Kartenrunde"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scoresheet"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<title>Kartenrunde</title>
+<title>Scoresheet</title>
 <style>
 /* Bonbonbunt auf Hellgrau: eine helle Palette für beide Themes. Nur Systemschriften, damit nichts von Dritten geladen wird. */
 :root{--bg:#f2f2f5;--deep:#fff;--line:#d9d9e2;--ink:#2c2a3a;--soft:#5d5c6e;--dark:#2c2a3a;--sun:#c9b8ff;--pop:#7a5be0;--hot:#ff9f95}
@@ -272,7 +272,7 @@ function render(top){
   const y=$('#top')?.scrollTop||0,by=$('#bot')?.scrollTop||0,pl=v==='play';
   document.body.classList.toggle('play',pl);
   const nav=(k,l)=>`<button data-a="go" data-v="${k}" id="nav-${k}" ${k===v?'aria-current="page"':''}>${l}</button>`;
-  $('#head').innerHTML=`<b>${pl?`Runde ${g.edit?g.edit.i+1+' ändern':g.rounds.length+(status(g).end?0:1)}`:v==='log'?'Verlauf':'Kartenrunde'}</b>`+(pl?nav('log','Verlauf')+nav('home','Menü'):v==='log'?nav('play','Zur Partie')+nav('home','Menü'):nav('home','Spiele')+nav('players','Spieler')+nav('backup','Backup'));
+  $('#head').innerHTML=`<b>${pl?`Runde ${g.edit?g.edit.i+1+' ändern':g.rounds.length+(status(g).end?0:1)}`:v==='log'?'Verlauf':'Scoresheet'}</b>`+(pl?nav('log','Verlauf')+nav('home','Menü'):v==='log'?nav('play','Zur Partie')+nav('home','Menü'):nav('home','Spiele')+nav('players','Spieler')+nav('backup','Backup'));
   app.innerHTML=pl?views.play():`<div class="page">${msgs()}${views[v]()}</div>`;
   if(pl){const T=$('#top'),key=g.id+who(g);T.scrollTop=y;$('#bot').scrollTop=by;
     if(key!==lastSel&&kind(g)!=='sk'){const e=$('#pl-'+who(g)),a=e.getBoundingClientRect(),b=T.getBoundingClientRect();if(a.top<b.top)T.scrollTop-=b.top-a.top+8;else if(a.bottom>b.bottom)T.scrollTop+=a.bottom-b.bottom+8}lastSel=key}
@@ -322,7 +322,7 @@ const act={
   fin(){const g=G();g.done=!g.done;S.ui.view='play'},
   delp(v){P(v).off=true},delr(){const g=G();g.rounds.pop();g.done=false},delg(v){S.games=S.games.filter(g=>g.id!==v);S.ui.view='home'},
   copy(){const t=$('#out');navigator.clipboard.writeText(t.value).then(()=>{$('#copy').textContent='Kopiert'},()=>{t.focus();t.select()});return false},
-  imp(){try{S=clean(JSON.parse(pending));S.ui={view:'home'};msg='Backup eingelesen.'}catch{msg='Das ist kein gültiges Kartenrunde-Backup. Es wurde nichts geändert.'}}
+  imp(){try{S=clean(JSON.parse(pending));S.ui={view:'home'};msg='Backup eingelesen.'}catch{msg='Das ist kein gültiges Scoresheet-Backup. Es wurde nichts geändert.'}}
 };
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;
