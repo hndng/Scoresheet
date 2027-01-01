@@ -27,7 +27,7 @@ input,textarea{border:2px solid var(--line);background:var(--deep);padding:8px 1
 .danger{color:#b3261e}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{background:var(--deep);border-bottom:1px solid var(--line)}header div{display:flex;gap:4px;align-items:center;padding-block:6px}
-header b{flex:1;font-size:18px}header button{background:none;padding-inline:9px}header [aria-current]{background:#e6deff;font-weight:700}
+header b{flex:1;font-size:18px}header button{background:none;padding-inline:9px}header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header [aria-current],header [aria-pressed=true]{background:#e6deff;font-weight:700}
 .list{display:grid;gap:8px}.item{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--deep);padding:10px 14px;border-radius:14px}
 .dot{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--dark);font-weight:800}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -63,6 +63,7 @@ body.play{display:flex;flex-direction:column;overflow:hidden}
 .sk{display:grid;gap:8px;margin-bottom:8px}.sk .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sk .g3{grid-template-columns:repeat(3,minmax(0,1fr))}.sk .chip{min-height:42px;padding:2px;font-size:14px}
 .step{display:flex;align-items:center;justify-content:space-between;gap:4px}.step span:last-child{flex:none}.step button{width:42px;padding:0;font-size:22px;background:var(--bg)}.step span{font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .win .num{font-size:26px}
+.rank{list-style:none;margin:0;padding:0}.rank li{display:flex;align-items:center;gap:12px;background:var(--p);border-radius:16px;padding:9px 14px;margin-bottom:6px;min-height:62px}.rank b{display:block;font-size:18px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank .soft{display:block;line-height:1.3}.rank .num{font-size:28px}.rank .place{flex:none;width:40px;font-size:22px}.rank .bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:#fffb;overflow:hidden}
 .pair{display:flex;align-items:center;background:var(--deep);border-radius:14px;padding-right:8px}.pair .item{flex:1;width:auto}.pair .danger{flex:none;background:#ffe3df;font-size:15px}
 dialog{width:min(360px,calc(100% - 32px));border:0;border-radius:22px;padding:22px;background:var(--deep);color:var(--ink);box-shadow:0 12px 40px #2c2a3a55}dialog::backdrop{background:#2c2a3a80}
 dialog h2{margin:0 0 8px}dialog .row{margin-top:18px}dialog button{flex:1;background:var(--bg)}dialog .yes{background:var(--hot);font-weight:700}
@@ -244,9 +245,17 @@ log(){
   <div class="row" style="margin:28px 0">${n?del('delr','Letzte Runde löschen','x'):''}${del('delg','Partie löschen',g.id)}</div>`},
 play(){
   const g=G(),t=totals(g),s=status(g),r=cur(g),k=kind(g),closed=s.end&&!g.edit;
+  if(S.ui.rank)return ranking(g,t,s,closed);
   return`<section id="top" aria-label="Spieler">${s.tie&&!g.edit?'<p class="err">Gleichstand an der Spitze: Spielt noch eine Runde.</p>':''}${msgs()}${g.players.map((i,x)=>line(g,i,x,t,r,k,closed)).join('')}</section><section id="bot" aria-label="Eingabe">${closed?over(g,s,t):{flip:botFlip,tut:botTut,rom:botRom,sk:botSk}[k](g,r,who(g))}</section>`}
 };
 const msgs=()=>(saveFail?'<p class="err">Dieser Browser speichert gerade nicht. Kopiere vor dem Schließen ein Backup.</p>':'')+(msg?`<p class="err" role="status">${esc(msg)}</p>`:'');
+function ranking(g,t,s,closed){
+  const live=!closed&&!g.edit?roundScores(g,g.draft):{},v=i=>t[i]+(live[i]||0),kl=closed&&s.klee?s.win:null,ids=[...g.players].sort((a,b)=>(b===kl)-(a===kl)||v(b)-v(a)),best=Math.max(...ids.map(v)),run=g.players.some(i=>live[i]),k=kind(g);
+  const pc=x=>k==='flip'||k==='tut'?x/g.target*100:k==='rom'&&g.by==='limit'?-x/g.target*100:-1;
+  return`<section id="top" aria-label="Rangliste"><ol class="rank">${ids.map(i=>{const p=P(i),x=v(i),pl=i===kl?1:1+ids.filter(j=>j===kl||v(j)>x).length,w=pc(x),
+    note=[i===kl?'Sieg mit dem Kleeblatt':kl||x===best?'':show(g,best-x)+' zurück',live[i]?sgn(g,live[i])+' jetzt':''].filter(Boolean).join(', ');
+    return`<li style="--p:${COL[p.col%COL.length]}"><span class="place num">${pl}.</span><span class="grow"><b>${esc(p.name)}</b>${note?`<span class="soft">${note}</span>`:''}${w<0?'':`<span class="bar"><i style="width:${Math.min(100,w)}%"></i></span>`}</span><span class="num">${show(g,x)}</span></li>`}).join('')}</ol>${run?'<p class="soft">Die laufende Runde ist schon mitgezählt.</p>':''}</section>
+  <section id="bot">${closed?over(g,s,t):'<button class="main wide" id="torank" data-a="rank">Weiter eintragen</button>'}</section>`}
 function line(g,i,x,t,r,k,closed){
   const p=P(i),sc=roundScores(g,r)[i],sel=k!=='sk'&&!closed&&who(g)===i,f=k==='sk'?skOk(r):filled(g,i),deal=x===(k==='tut'?0:(g.edit?g.edit.i:g.rounds.length)%g.players.length);
   const away=k==='sk'&&r.away===i;
@@ -312,30 +321,33 @@ function setup(){
 let lastSel='';
 function render(top){
   const f=document.activeElement?.id,g=G();let v=views[S.ui.view]?S.ui.view:'home';if((v==='play'||v==='log')&&!g)v=S.ui.view='home';
+  const focusBack=()=>{if(f)document.getElementById(f)?.focus({preventScroll:true})};
   const y=$('#top')?.scrollTop||0,by=$('#bot')?.scrollTop||0,pl=v==='play';
   document.body.classList.toggle('play',pl);
   const nav=(k,l)=>`<button data-a="go" data-v="${k}" id="nav-${k}" ${k===v?'aria-current="page"':''}>${l}</button>`;
-  $('#head').innerHTML=`<b>${pl?`Runde ${g.edit?g.edit.i+1+' ändern':g.rounds.length+(status(g).end?0:1)}`:v==='log'?'Verlauf':'Scoresheet'}</b>`+(pl?nav('log','Verlauf')+nav('home','Menü'):v==='log'?nav('play','Zur Partie')+nav('home','Menü'):nav('home','Spiele')+nav('players','Spieler')+nav('backup','Backup'));
+  $('#head').innerHTML=`<b>${pl?`Runde ${g.edit?g.edit.i+1+' ändern':g.rounds.length+(status(g).end?0:1)}`:v==='log'?'Verlauf':'Scoresheet'}</b>`+(pl?`<button data-a="rank" id="nav-rank" ${on(S.ui.rank)}>Rangliste</button>`+nav('log','Verlauf')+nav('home','Menü'):v==='log'?nav('play','Zur Partie')+nav('home','Menü'):nav('home','Spiele')+nav('players','Spieler')+nav('backup','Backup'));
   app.innerHTML=pl?views.play():`<div class="page">${msgs()}${views[v]()}</div>`;
   if(pl){const T=$('#top'),key=g.id+who(g);T.scrollTop=y;$('#bot').scrollTop=by;
+    if(S.ui.rank){lastSel='';return focusBack()}
     if(key!==lastSel&&kind(g)!=='sk'){const e=$('#pl-'+who(g)),a=e.getBoundingClientRect(),b=T.getBoundingClientRect();if(a.top<b.top)T.scrollTop-=b.top-a.top+8;else if(a.bottom>b.bottom)T.scrollTop+=a.bottom-b.bottom+8}lastSel=key}
-  if(f)document.getElementById(f)?.focus({preventScroll:true});
+  focusBack();
   if(top)scrollTo(0,0);
 }
 const go=v=>{S.ui.view=v;save();render(true)};
 const firstOpen=g=>{S.ui.p=kind(g)==='sk'?g.players[0]:g.players.find(i=>!filled(g,i))||g.players[0]};
-function newGame(o){const g={id:uid(),at:Date.now(),rounds:[],edit:null,done:false,...o};g.draft=newDraft(g);S.games.unshift(g);S.ui.game=g.id;S.ui.p=g.players[0];S.ui.view='play'}
+function newGame(o){const g={id:uid(),at:Date.now(),rounds:[],edit:null,done:false,...o};g.draft=newDraft(g);S.games.unshift(g);S.ui.game=g.id;S.ui.p=g.players[0];S.ui.view='play';S.ui.rank=false}
 const tog=(a,x)=>a.includes(x)?a.filter(y=>y!==x):[...a,x];
 const E=()=>{const g=G(),r=cur(g);return kind(g)==='rom'?r.e[who(g)]:r[who(g)]},R=()=>cur(G());
 const act={
   go(v){const g=G();if(g)g.edit=null;S.ui.view=v;scrollTo(0,0)},
+  rank(){S.ui.rank=!S.ui.rank},
   mode(v){S.ui.mode=v},pick(v){S.ui.sel=tog(S.ui.sel,v)},by(v){S.ui.by=v},
   start(){const u=S.ui,k=MODES[u.mode].kind,N=(x,d)=>{const n=Number(u[x]??d);if(!(Number.isInteger(n)&&n>0&&n<1e6))throw x;return n};
     try{newGame({mode:u.mode,brutal:k==='flip'&&u.mode!=='f7'&&!!u.brutal,by:u.by==='rounds'?'rounds':'limit',target:k==='flip'?N('target',200):k==='tut'?N('ttarget',6000):k==='rom'?(u.by==='rounds'?N('rounds',10):N('limit',500)):1,tar:k==='sk'?{base:N('base',10),solo:N('solo',50),extra:N('extra',10)}:{base:10,solo:50,extra:10},players:[...u.sel]})}
     catch(e){if(typeof e!=='string')throw e;msg='Bitte nur ganze Zahlen über 0 eintragen.'}},
   again(){const{mode,brutal,by,target,tar,players:p}=G();newGame({mode,brutal,by,target,tar:{...tar},players:[...p.slice(1),p[0]]})},
-  open(v){S.ui.game=v;S.ui.view='play';G().edit=null;firstOpen(G())},
-  edit(v){const g=G();g.edit={i:+v,e:structuredClone(g.rounds[v])};S.ui.p=g.players[0];S.ui.view='play'},
+  open(v){S.ui.game=v;S.ui.rank=false;S.ui.view='play';G().edit=null;firstOpen(G())},
+  edit(v){const g=G();S.ui.rank=false;g.edit={i:+v,e:structuredClone(g.rounds[v])};S.ui.p=g.players[0];S.ui.view='play'},
   sel(v){const g=G();if(kind(g)!=='sk')S.ui.p=v;else if(g.players.length>4)act.away(v)},
   score(v){const g=G(),r=R();S.ui.p=v;if(kind(g)==='rom'){if(r.out===v)r.out=null}else r[v].bust=false},
   bust(v){const g=G(),e=R()[v];e.bust=!e.bust;e.hit=null;S.ui.p=(e.bust&&!(g.brutal&&!e.manual)&&nextOf(g,v))||v},
